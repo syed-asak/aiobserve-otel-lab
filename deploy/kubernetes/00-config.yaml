@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aiobserve-demo
+  labels:
+    app.kubernetes.io/part-of: aiobserve-otel-lab
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telemetry-config
+  namespace: aiobserve-demo
+data:
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://aiobserve-otel-collector.observability.svc.cluster.local:4318"
+  OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+  OTEL_EXPORTER_OTLP_TIMEOUT: "5000"
+  OTEL_METRIC_EXPORT_INTERVAL: "10000"
+  OTEL_TRACES_SAMPLER: "parentbased_traceidratio"
+  OTEL_TRACES_SAMPLER_ARG: "1.0"
+  OTEL_PYTHON_LOG_CORRELATION: "true"
+  LOG_LEVEL: "INFO"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-credentials
+  namespace: aiobserve-demo
+type: Opaque
+stringData:
+  POSTGRES_DB: "orders"
+  POSTGRES_USER: "otel"
+  POSTGRES_PASSWORD: "otel-lab-password"
+

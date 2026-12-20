@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load-generator
+  namespace: aiobserve-demo
+  labels: {app: load-generator, app.kubernetes.io/part-of: aiobserve-otel-lab}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: load-generator}
+  template:
+    metadata:
+      labels: {app: load-generator, app.kubernetes.io/part-of: aiobserve-otel-lab}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
+      containers:
+        - name: load-generator
+          image: aiobserve-otel-lab:0.1.0
+          imagePullPolicy: IfNotPresent
+          envFrom: [{configMapRef: {name: telemetry-config}}]
+          env:
+            - {name: SERVICE_ROLE, value: load-generator}
+            - {name: OTEL_SERVICE_NAME, value: load-generator}
+            - {name: SERVICE_VERSION, value: "0.1.0"}
+            - {name: GATEWAY_URL, value: "http://gateway:8080"}
+            - {name: LOAD_INTERVAL_SECONDS, value: "1"}
+            - {name: LOAD_CONCURRENCY, value: "3"}
+            - name: K8S_POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: K8S_NAMESPACE
+              valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+            - name: K8S_NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - {name: OTEL_RESOURCE_ATTRIBUTES, value: "deployment.environment.name=lab,k8s.namespace.name=$(K8S_NAMESPACE),k8s.pod.name=$(K8S_POD_NAME),k8s.node.name=$(K8S_NODE_NAME)"}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: traffic-burst
+  namespace: aiobserve-demo
+spec:
+  schedule: "*/15 * * * *"
+  suspend: true
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 600
+      template:
+        metadata:
+          labels: {app: traffic-burst, app.kubernetes.io/part-of: aiobserve-otel-lab}
+        spec:
+          restartPolicy: Never
+          securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
+          containers:
+            - name: load-generator
+              image: aiobserve-otel-lab:0.1.0
+              imagePullPolicy: IfNotPresent
+              envFrom: [{configMapRef: {name: telemetry-config}}]
+              env:
+                - {name: SERVICE_ROLE, value: load-generator}
+                - {name: OTEL_SERVICE_NAME, value: traffic-burst}
+                - {name: SERVICE_VERSION, value: "0.1.0"}
+                - {name: GATEWAY_URL, value: "http://gateway:8080"}
+                - {name: LOAD_MODE, value: burst}
+                - {name: LOAD_ITERATIONS, value: "50"}
+                - {name: LOAD_CONCURRENCY, value: "10"}
+                - name: K8S_POD_NAME
+                  valueFrom: {fieldRef: {fieldPath: metadata.name}}
+                - name: K8S_NAMESPACE
+                  valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+                - name: K8S_NODE_NAME
+                  valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+                - {name: OTEL_RESOURCE_ATTRIBUTES, value: "deployment.environment.name=lab,k8s.namespace.name=$(K8S_NAMESPACE),k8s.pod.name=$(K8S_POD_NAME),k8s.node.name=$(K8S_NODE_NAME)"}
+              resources:
+                requests: {cpu: 100m, memory: 128Mi}
+                limits: {cpu: "1", memory: 512Mi}
+              securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
