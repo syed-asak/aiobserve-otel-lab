@@ -1,5 +1,7 @@
 # AIObserve OpenTelemetry Kubernetes Lab
 
+![AIObserve OTEL Lab](assets/banner.png)
+
 ![Python](https://img.shields.io/badge/Python-Services-3776AB?logo=python&logoColor=white) ![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-OTLP-425CC7?logo=opentelemetry) ![Kubernetes](https://img.shields.io/badge/Kubernetes-kind-326CE5?logo=kubernetes&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white) ![Release](https://img.shields.io/badge/Release-v0.1.0-0D9488)
 
 A self-contained, instrumented microservices workload for testing **AIObserve application observability** in Kubernetes.
