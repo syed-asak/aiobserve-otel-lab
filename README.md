@@ -1,3 +1,13 @@
+<p align="center">
+  <img src="assets/banner.jpg" alt="AIObserve OTEL Lab" width="100%">
+</p>
+
+<h1 align="center">AIObserve OpenTelemetry Kubernetes Lab</h1>
+
+<p align="center">
+  Generate. Observe. Debug.
+</p>
+
 # AIObserve OpenTelemetry Kubernetes Lab
 
 ![AIObserve OTEL Lab](assets/banner.jpg)
@@ -314,6 +324,8 @@ Key deployment files and the suggested documentation location:
 
 ```text
 aiobserve-otel-lab/
+├── assets/
+│    └── banner.jpg
 ├── README.md
 ├── Dockerfile
 ├── deploy/
